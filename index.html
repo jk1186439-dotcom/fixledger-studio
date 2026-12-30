@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>修单台 FixLedger · 维修店离线工单</title>
+<meta name="description" content="修单台 FixLedger：手机电脑维修店离线工单，报价确认守卫、取机码校验、保修倒计时、催取提醒，免登录本地处理，不用每月交订阅费。">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="grid"></div></div>
+<header class="topbar glass">
+  <div class="brand"><img src="assets/icon.svg" alt="" width="38" height="38">
+    <div><h1>修单台 <span>FixLedger</span></h1><p>报价先确认 · 凭码取机 · 保修有数</p></div>
+  </div>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">◐</button>
+</header>
+<main>
+  <section class="panel glass">
+    <div class="stats-grid" id="statsGrid"></div>
+    <p class="hint" id="alertHint"></p>
+  </section>
+
+  <section class="panel glass">
+    <h2 id="formTitle">收机登记</h2>
+    <form id="ticketForm" autocomplete="off">
+      <div class="form-grid">
+        <label class="field">客户称呼*<input id="fCustomer" maxlength="30" required placeholder="如：张先生"></label>
+        <label class="field">电话<input id="fPhone" maxlength="20" inputmode="tel" placeholder="选填，本地保存"></label>
+        <label class="field">设备*<input id="fDevice" maxlength="40" required placeholder="如：安卓手机 / 笔记本"></label>
+        <label class="field">序列号/IMEI后段<input id="fSerial" maxlength="40" placeholder="选填"></label>
+        <label class="field wide">故障描述*<input id="fIssue" maxlength="200" required placeholder="如：外屏碎裂，触摸正常"></label>
+        <label class="field">随附配件<input id="fAccessories" maxlength="80" placeholder="如：手机壳、充电线"></label>
+        <label class="field">外观备注<input id="fAppearance" maxlength="120" placeholder="如：边框有磕碰，已拍照"></label>
+        <label class="field">报价 ¥<input id="fQuote" inputmode="decimal" placeholder="0"></label>
+        <label class="field">实际收费 ¥<input id="fActual" inputmode="decimal" placeholder="修好后填"></label>
+        <label class="field">配件成本 ¥（内部）<input id="fParts" inputmode="decimal" placeholder="算毛利"></label>
+        <label class="field">押金 ¥<input id="fDeposit" inputmode="decimal" placeholder="0"></label>
+        <label class="field">已付 ¥<input id="fPaid" inputmode="decimal" placeholder="0"></label>
+        <label class="field">承诺日期<input id="fDue" type="date"></label>
+        <label class="field">保修天数<input id="fWarranty" type="number" min="0" max="3650" value="90"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="fBackup"> 已提醒客户备份数据、退出账号（维修可能清除数据）</label>
+      <div class="row wrap gap">
+        <button class="primary-btn" type="submit" id="saveBtn">登记工单</button>
+        <button class="ghost-btn" type="button" id="cancelEditBtn" hidden>取消编辑</button>
+        <button class="ghost-btn" type="button" id="sampleBtn">载入虚构示例</button>
+      </div>
+      <p class="status" id="formStatus" role="status"></p>
+    </form>
+  </section>
+
+  <section class="panel glass">
+    <div class="row wrap gap between">
+      <h2>工单</h2>
+      <input class="search" id="searchInput" placeholder="搜客户/电话/设备/取机码" aria-label="搜索工单">
+    </div>
+    <div class="seg" id="filterSeg" role="group" aria-label="状态筛选"></div>
+    <div class="cards" id="cards"></div>
+    <p class="hint" id="emptyHint"></p>
+  </section>
+
+  <section class="panel glass">
+    <h2>批量导入与导出</h2>
+    <p class="hint">从 Excel 整表粘贴：每行「客户,电话,设备,故障,报价,押金」（制表符或逗号分隔）。数据只存本机浏览器，请定期备份 JSON。</p>
+    <textarea id="pasteBox" rows="4" placeholder="王五,13800000000,平板,不开机,299,100"></textarea>
+    <div class="row wrap gap">
+      <button class="ghost-btn" id="pasteBtn" type="button">导入粘贴内容</button>
+      <button class="ghost-btn" id="csvBtn" type="button">导出 CSV</button>
+      <button class="ghost-btn" id="jsonBtn" type="button">备份 JSON</button>
+      <label class="ghost-btn file-label">导入备份<input type="file" id="importInput" accept="application/json,.json" hidden></label>
+      <button class="ghost-btn" id="printBtn" type="button">打印工单清单</button>
+    </div>
+    <p class="status" id="ioStatus" role="status"></p>
+  </section>
+
+  <footer class="foot glass">
+    <p>修单台 FixLedger · 免登录、离线可用、数据只存本机。取机码含校验位，抄错一位会被识别；实际收费超过客户确认价 10% 且超过 ¥20 时，系统会拦住「通知取机」，需重新确认——避免修完才扯皮。示例数据均为虚构。</p>
+    <p><a href="https://github.com/jk1186439-dotcom/fixledger-studio">GitHub 仓库</a> · MIT 开源</p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
